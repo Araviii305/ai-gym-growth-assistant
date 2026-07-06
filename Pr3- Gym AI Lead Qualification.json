@@ -1,0 +1,2054 @@
+{
+  "name": "Pr3- Gym AI Lead Qualification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gym-lead-capture",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        96
+      ],
+      "id": "1843f986-fcd5-4558-84ba-8f023be34b20",
+      "name": "Webhook",
+      "webhookId": "59ccc1be-6df7-4ca9-bfe9-d9f7e80f4088"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3bea7946-24a7-4b32-bad4-75c73531938a",
+              "name": "firstName",
+              "value": "={{ $json.body.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "4c0c075b-18ec-4235-8deb-e1f201bcc250",
+              "name": "lastName",
+              "value": "={{ $json.body.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "8e82394d-8160-439f-8d14-4b6818c9aaf5",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "ea9c7f4a-8871-4551-910d-9b3627019490",
+              "name": "phone",
+              "value": "={{ $json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "36c64ce9-03d8-4fcb-b7bf-60abcc4f4e80",
+              "name": "goal",
+              "value": "={{ $json.body.goal }}",
+              "type": "string"
+            },
+            {
+              "id": "62a9ba7d-c18f-4b05-900c-d9f2e14066d2",
+              "name": "experience",
+              "value": "={{ $json.body.experience }}",
+              "type": "string"
+            },
+            {
+              "id": "4651f076-82fb-4ffd-a01b-dc27df126b82",
+              "name": "preferredTime",
+              "value": "={{ $json.body.preferredTime }}",
+              "type": "string"
+            },
+            {
+              "id": "6fb6fd04-ab6e-4e91-8f5e-401e99351c76",
+              "name": "source",
+              "value": "={{ $json.body.source }}",
+              "type": "string"
+            },
+            {
+              "id": "2586953d-47d9-47b7-89d4-bed0aeafdb55",
+              "name": "submittedAt",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        96
+      ],
+      "id": "56462f4d-4d62-4b80-bc07-dd6201864ab6",
+      "name": "Normalize lead"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Lead captured successfully\",\n  \"leadScore\": \"{{ $json.leadScore }}\",\n  \"priority\": \"{{ $json.priority }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2048,
+        -96
+      ],
+      "id": "98fe85f6-8f73-4f36-82d6-de16ad164a5f",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Missing required fields\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1824,
+        96
+      ],
+      "id": "3d4624b8-1e19-4cad-94cb-108b62609f69",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n\"fingerprint\": {{ ($('Normalize lead').item.json.email + \"|\" + $('Normalize lead').item.json.goal)\n    .toLowerCase()\n    .trim() }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        -96
+      ],
+      "id": "16accfc9-c5ca-4aaf-8d6f-1f2d22a43890",
+      "name": "Generate Fingerprint"
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appqnx4OT05GudYgS",
+          "mode": "list",
+          "cachedResultName": "AI Gym CRM",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblkUx2vvcolXqgLi",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS/tblkUx2vvcolXqgLi"
+        },
+        "filterByFormula": "={Email} = \"{{ $('Normalize lead').item.json.email }}\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        96
+      ],
+      "id": "10df5bf0-6f0f-450e-b36a-a4f705780f51",
+      "name": "Find Existing Lead",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "gkkqRyQJtdbVNQyr",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n\"fingerprint\": {{ ($('Normalize lead').item.json.email + \"|\" + $('Normalize lead').item.json.goal)\n    .toLowerCase()\n    .trim() }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        192
+      ],
+      "id": "16957285-8442-4f52-929e-f8c577590689",
+      "name": "Fingerprint same?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "da7535b0-8dcf-4c40-a736-6b4545f23fb8",
+              "leftValue": "={{ $json.fingerprint }}",
+              "rightValue": "={{ $('Find Existing Lead').item.json.fields.Fingerprint }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1248,
+        192
+      ],
+      "id": "0512c9a5-f6ec-4c97-b643-605be7212e57",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appqnx4OT05GudYgS",
+          "mode": "list",
+          "cachedResultName": "AI Gym CRM",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloDdrKFvAHUOHtb",
+          "mode": "list",
+          "cachedResultName": "Lead Interaction",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS/tbloDdrKFvAHUOHtb"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "First Name": "={{ $('Normalize lead').item.json.firstName }}",
+            "Last Name": "={{ $('Normalize lead').item.json.lastName }}",
+            "Phone": "={{ $('Normalize lead').item.json.phone }}",
+            "Goal": "={{ $('Normalize lead').item.json.goal }}",
+            "Source": "={{ $('Normalize lead').item.json.source }}",
+            "Priority": "={{ $('Lead score engine v1').item.json.output[0].content[0].text.priority }}",
+            "Recommended Action": "={{ $('Lead score engine v1').item.json.output[0].content[0].text.recommendedAction }}",
+            "Fingerprint": "={{ $json.fields.Fingerprint }}",
+            "AI Score": "={{ $json.fields['Lead Score'] }}",
+            "Contact Email": "={{ $('Normalize lead').item.json.email }}",
+            "Interaction Type": "New Lead",
+            "AI Reason": "={{ $('Lead score engine v1').item.json.output[0].content[0].text.reason }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Interaction ID",
+              "displayName": "Interaction ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Contact Email",
+              "displayName": "Contact Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Goal",
+              "displayName": "Goal",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Website",
+                  "value": "Website"
+                },
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "WhatsApp",
+                  "value": "WhatsApp"
+                },
+                {
+                  "name": "Referral",
+                  "value": "Referral"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Score",
+              "displayName": "AI Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "High",
+                  "value": "High"
+                },
+                {
+                  "name": "Medium",
+                  "value": "Medium"
+                },
+                {
+                  "name": "Low",
+                  "value": "Low"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fingerprint",
+              "displayName": "Fingerprint",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Interaction Type",
+              "displayName": "Interaction Type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New Lead",
+                  "value": "New Lead"
+                },
+                {
+                  "name": "Updated Submission",
+                  "value": "Updated Submission"
+                },
+                {
+                  "name": "Duplicate Submission",
+                  "value": "Duplicate Submission"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Submitted At",
+              "displayName": "Submitted At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "AI Reason",
+              "displayName": "AI Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Recommended Action",
+              "displayName": "Recommended Action",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Related Lead",
+              "displayName": "Related Lead",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1824,
+        -96
+      ],
+      "id": "2b0b8e2f-c5f2-44bd-aca8-8b8d0b4d74df",
+      "name": "Lead Interaction",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "gkkqRyQJtdbVNQyr",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appqnx4OT05GudYgS",
+          "mode": "list",
+          "cachedResultName": "AI Gym CRM",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblkUx2vvcolXqgLi",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS/tblkUx2vvcolXqgLi"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "First Name": "={{ $('Normalize lead').item.json.firstName }}",
+            "Last Name": "={{ $('Normalize lead').item.json.lastName }}",
+            "Email": "={{ $('Normalize lead').item.json.email }}",
+            "Phone": "={{ $('Normalize lead').item.json.phone }}",
+            "Goal": "={{ $('Normalize lead').item.json.goal }}",
+            "Experience": "={{ $('Normalize lead').item.json.experience }}",
+            "Preferred Time": "={{ $('Normalize lead').item.json.preferredTime }}",
+            "Source": "={{ $('Normalize lead').item.json.source }}",
+            "Lead Score": "={{ $('Lead score engine v1').item.json.output[0].content[0].text.leadScore }}",
+            "Submitted At": "={{ $now }}",
+            "Priority": "={{ $('Lead score engine v1').item.json.output[0].content[0].text.priority }}",
+            "Reason": "={{ $('Lead score engine v1').item.json.output[0].content[0].text.reason }}",
+            "Recommended Action": "={{ $('Lead score engine v1').item.json.output[0].content[0].text.recommendedAction }}",
+            "Personalized Message": "={{ $('Lead score engine v1').item.json.output[0].content[0].text.personalizedMessage }}",
+            "Submission Count": "=1",
+            "Fingerprint": "={{ $json.fingerprint }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Goal",
+              "displayName": "Goal",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Preferred Time",
+              "displayName": "Preferred Time",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Submitted At",
+              "displayName": "Submitted At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Recommended Action",
+              "displayName": "Recommended Action",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Personalized Message",
+              "displayName": "Personalized Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fingerprint",
+              "displayName": "Fingerprint",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Submission Count",
+              "displayName": "Submission Count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Submission",
+              "displayName": "Last Submission",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Duplicate Status",
+              "displayName": "Duplicate Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "Updated",
+                  "value": "Updated"
+                },
+                {
+                  "name": "Duplicate",
+                  "value": "Duplicate"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Previous Description",
+              "displayName": "Previous Description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Processing Notes",
+              "displayName": "Processing Notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1536,
+        -96
+      ],
+      "id": "3aef40d0-849e-419c-aade-9192887be9c8",
+      "name": "Contacts",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "gkkqRyQJtdbVNQyr",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "appqnx4OT05GudYgS",
+          "mode": "list",
+          "cachedResultName": "AI Gym CRM",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloDdrKFvAHUOHtb",
+          "mode": "list",
+          "cachedResultName": "Lead Interaction",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS/tbloDdrKFvAHUOHtb"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Contact Email": "={{ $('Normalize lead').item.json.email }}",
+            "First Name": "={{ $('Normalize lead').item.json.firstName }}",
+            "Last Name": "={{ $('Normalize lead').item.json.lastName }}",
+            "Phone": "={{ $('Normalize lead').item.json.phone }}",
+            "Goal": "={{ $('Normalize lead').item.json.goal }}",
+            "Source": "={{ $('Normalize lead').item.json.source }}",
+            "Interaction Type": "Duplicate Submission",
+            "AI Score": 0,
+            "Submission Count": "={{Number( $('Find Existing Lead').item.json.fields['Submission Count'] + 1) }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Interaction ID",
+              "displayName": "Interaction ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Contact Email",
+              "displayName": "Contact Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Goal",
+              "displayName": "Goal",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Website",
+                  "value": "Website"
+                },
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "WhatsApp",
+                  "value": "WhatsApp"
+                },
+                {
+                  "name": "Referral",
+                  "value": "Referral"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Score",
+              "displayName": "AI Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "High",
+                  "value": "High"
+                },
+                {
+                  "name": "Medium",
+                  "value": "Medium"
+                },
+                {
+                  "name": "Low",
+                  "value": "Low"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fingerprint",
+              "displayName": "Fingerprint",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Interaction Type",
+              "displayName": "Interaction Type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New Lead",
+                  "value": "New Lead"
+                },
+                {
+                  "name": "Updated Submission",
+                  "value": "Updated Submission"
+                },
+                {
+                  "name": "Duplicate Submission",
+                  "value": "Duplicate Submission"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Submitted At",
+              "displayName": "Submitted At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "AI Reason",
+              "displayName": "AI Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Recommended Action",
+              "displayName": "Recommended Action",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Submission Count",
+              "displayName": "Submission Count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1536,
+        96
+      ],
+      "id": "cc040385-3f32-4eb1-ba4b-41e28828c594",
+      "name": "Leads count++",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "gkkqRyQJtdbVNQyr",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "59f657be-4942-4dd5-8fdd-a3e8e103d7a6",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        96
+      ],
+      "id": "138bf9e1-8ab2-475f-8519-2453de77cea9",
+      "name": "If- Lead does not Exists"
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appqnx4OT05GudYgS",
+          "mode": "list",
+          "cachedResultName": "AI Gym CRM",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloDdrKFvAHUOHtb",
+          "mode": "list",
+          "cachedResultName": "Lead Interaction",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS/tbloDdrKFvAHUOHtb"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "AI Score": "={{ $('Find Existing Lead').item.json.fields['Lead Score'] }}",
+            "First Name": "={{ $('Find Existing Lead').item.json.fields['First Name'] }}",
+            "Last Name": "={{ $('Find Existing Lead').item.json.fields['Last Name'] }}",
+            "Contact Email": "={{ $('Find Existing Lead').item.json.fields.Email }}",
+            "Phone": "={{ $('Find Existing Lead').item.json.fields.Phone }}",
+            "Goal": "={{ $('Find Existing Lead').item.json.fields.Goal }}",
+            "Source": "={{ $('Find Existing Lead').item.json.fields.Source }}",
+            "Priority": "={{ $('Find Existing Lead').item.json.fields.Priority }}",
+            "Fingerprint": "={{ $('Find Existing Lead').item.json.fields.Fingerprint }}",
+            "Interaction Type": "Updated Submission",
+            "AI Reason": "={{ $('Find Existing Lead').item.json.fields.Reason }}",
+            "Recommended Action": "={{ $('Find Existing Lead').item.json.fields['Personalized Message'] }}",
+            "Submission Count": "={{ $('Find Existing Lead').item.json.fields['Submission Count'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Interaction ID",
+              "displayName": "Interaction ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Contact Email",
+              "displayName": "Contact Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Goal",
+              "displayName": "Goal",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Website",
+                  "value": "Website"
+                },
+                {
+                  "name": "Instagram",
+                  "value": "Instagram"
+                },
+                {
+                  "name": "Facebook",
+                  "value": "Facebook"
+                },
+                {
+                  "name": "WhatsApp",
+                  "value": "WhatsApp"
+                },
+                {
+                  "name": "Referral",
+                  "value": "Referral"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Score",
+              "displayName": "AI Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "High",
+                  "value": "High"
+                },
+                {
+                  "name": "Medium",
+                  "value": "Medium"
+                },
+                {
+                  "name": "Low",
+                  "value": "Low"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fingerprint",
+              "displayName": "Fingerprint",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Interaction Type",
+              "displayName": "Interaction Type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New Lead",
+                  "value": "New Lead"
+                },
+                {
+                  "name": "Updated Submission",
+                  "value": "Updated Submission"
+                },
+                {
+                  "name": "Duplicate Submission",
+                  "value": "Duplicate Submission"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Submitted At",
+              "displayName": "Submitted At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "AI Reason",
+              "displayName": "AI Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Recommended Action",
+              "displayName": "Recommended Action",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Submission Count",
+              "displayName": "Submission Count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        2048,
+        288
+      ],
+      "id": "a230cd7e-5381-4a1a-b03a-f252e460cccf",
+      "name": "Duplicate current lead",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "gkkqRyQJtdbVNQyr",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "appqnx4OT05GudYgS",
+          "mode": "list",
+          "cachedResultName": "AI Gym CRM",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblkUx2vvcolXqgLi",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://airtable.com/appqnx4OT05GudYgS/tblkUx2vvcolXqgLi"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "First Name": "={{ $('Normalize lead').item.json.firstName }}",
+            "Last Name": "={{ $('Normalize lead').item.json.lastName }}",
+            "Email": "={{ $('Normalize lead').item.json.email }}",
+            "Phone": "={{ $('Normalize lead').item.json.phone }}",
+            "Goal": "={{ $('Normalize lead').item.json.goal }}",
+            "Experience": "={{ $('Normalize lead').item.json.experience }}",
+            "Preferred Time": "={{ $('Normalize lead').item.json.preferredTime }}",
+            "Source": "={{ $('Normalize lead').item.json.source }}",
+            "Lead Score": "={{ $('Lead score engine v11').item.json.output[0].content[0].text.leadScore }}",
+            "Submitted At": "={{ $now }}",
+            "Reason": "={{ $('Lead score engine v11').item.json.output[0].content[0].text.reason }}",
+            "Recommended Action": "={{ $('Lead score engine v11').item.json.output[0].content[0].text.recommendedAction }}",
+            "Personalized Message": "={{ $('Lead score engine v11').item.json.output[0].content[0].text.personalizedMessage }}",
+            "Submission Count": "={{ Number($('Find Existing Lead').item.json.fields['Submission Count'] + 1)  }}",
+            "Fingerprint": "={{ $('Generate Fingerprint1').item.json.fingerprint }}",
+            "Priority": "={{ $('Lead score engine v11').item.json.output[0].content[0].text.priority }}",
+            "Last Submission": "={{ $now }}",
+            "Duplicate Status": "Updated",
+            "Previous Description": "=Before: {{ $json.fields['AI Reason'] }}",
+            "Interaction Type": "Updated Submission"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Goal",
+              "displayName": "Goal",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Preferred Time",
+              "displayName": "Preferred Time",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Submitted At",
+              "displayName": "Submitted At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Recommended Action",
+              "displayName": "Recommended Action",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Personalized Message",
+              "displayName": "Personalized Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fingerprint",
+              "displayName": "Fingerprint",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Submission Count",
+              "displayName": "Submission Count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Submission",
+              "displayName": "Last Submission",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Duplicate Status",
+              "displayName": "Duplicate Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "Updated",
+                  "value": "Updated"
+                },
+                {
+                  "name": "Duplicate",
+                  "value": "Duplicate"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Previous Description",
+              "displayName": "Previous Description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Processing Notes",
+              "displayName": "Processing Notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Inquiries",
+              "displayName": "Inquiries",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Interaction Type",
+              "displayName": "Interaction Type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New Lead",
+                  "value": "New Lead"
+                },
+                {
+                  "name": "Updated Submission",
+                  "value": "Updated Submission"
+                },
+                {
+                  "name": "Duplicate submission",
+                  "value": "Duplicate submission"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        2272,
+        288
+      ],
+      "id": "f090fc83-bc6a-42b9-b5e0-4ef365669cb1",
+      "name": "Latest lead update",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "gkkqRyQJtdbVNQyr",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n\"fingerprint\": {{ ($('Normalize lead').item.json.email + \"|\" + $('Normalize lead').item.json.goal)\n    .toLowerCase()\n    .trim() }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1824,
+        288
+      ],
+      "id": "b3bb1e5a-4733-4b4a-8ede-082c7e10762b",
+      "name": "Generate Fingerprint1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Missing required fields\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2496,
+        288
+      ],
+      "id": "da6752d7-9c30-46e1-a576-64371af72002",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You are an AI sales assistant for a premium fitness gym.\n\nAnalyze this lead.\n\nFirst Name:\n{{ $json.firstName }}\n\nGoal:\n{{ $json.goal }}\n\nExperience:\n{{ $json.experience }}\n\nPreferred Time:\n{{ $json.preferredTime }}\n\nReturn ONLY valid JSON.\n\n{\n  \"leadScore\": number from 1-100,\n  \"priority\":\"High|Medium|Low\",\n  \"reason\":\"short explanation\",\n  \"recommendedAction\":\"Call Immediately|Email Follow-up|Send Trial Offer\",\n  \"personalizedMessage\":\"One short personalized message\"\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"leadScore\": {\n      \"type\": \"integer\",\n      \"description\": \"Lead score between 1 and 100\"\n    },\n    \"priority\": {\n      \"type\": \"string\",\n      \"enum\": [\"High\", \"Medium\", \"Low\"]\n    },\n    \"reason\": {\n      \"type\": \"string\",\n      \"description\": \"Why this lead received this score\"\n    },\n    \"recommendedAction\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"Call Immediately\",\n        \"Email Follow-up\",\n        \"Send Trial Offer\"\n      ]\n    },\n    \"personalizedMessage\": {\n      \"type\": \"string\",\n      \"description\": \"A short personalized message for the lead\"\n    }\n  },\n  \"required\": [\n    \"leadScore\",\n    \"priority\",\n    \"reason\",\n    \"recommendedAction\",\n    \"personalizedMessage\"\n  ],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "6677e00c-d782-42e1-ad78-2e993ba470df",
+      "name": "Lead score engine v1",
+      "credentials": {
+        "openAiApi": {
+          "id": "yCU7tiF7vQAtYXoo",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "You are an AI sales assistant for a premium fitness gym.\n\nYour task is to evaluate the latest lead submission and help the gym prioritize follow-up.\n\nAnalyze the lead based on:\n- Fitness goal\n- Experience level\n- Preferred workout time\n- Source\n\nRules:\n- Score the lead from 1 to 100.\n- 80-100 = High Priority\n- 50-79 = Medium Priority\n- Below 50 = Low Priority\n\nRecommend exactly one next action:\n- Call Immediately\n- Email Follow-up\n- Send Trial Offer\n\nReturn a short reason explaining the score.\n\nGenerate a personalized message encouraging the lead to visit the gym.\n\nReturn ONLY the structured JSON."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"leadScore\": {\n      \"type\": \"integer\",\n      \"minimum\": 1,\n      \"maximum\": 100\n    },\n    \"priority\": {\n      \"type\": \"string\",\n      \"enum\": [\"High\", \"Medium\", \"Low\"]\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    },\n    \"recommendedAction\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"Call Immediately\",\n        \"Email Follow-up\",\n        \"Send Trial Offer\"\n      ]\n    },\n    \"personalizedMessage\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"leadScore\",\n    \"priority\",\n    \"reason\",\n    \"recommendedAction\",\n    \"personalizedMessage\"\n  ],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        288
+      ],
+      "id": "4cd36728-07db-452f-87d1-7a1fea7eec4f",
+      "name": "Lead score engine v11",
+      "credentials": {
+        "openAiApi": {
+          "id": "yCU7tiF7vQAtYXoo",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize lead": {
+      "main": [
+        [
+          {
+            "node": "Find Existing Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Fingerprint": {
+      "main": [
+        [
+          {
+            "node": "Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Existing Lead": {
+      "main": [
+        [
+          {
+            "node": "If- Lead does not Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fingerprint same?": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Leads count++",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lead score engine v11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Interaction": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contacts": {
+      "main": [
+        [
+          {
+            "node": "Lead Interaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leads count++": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If- Lead does not Exists": {
+      "main": [
+        [
+          {
+            "node": "Lead score engine v1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fingerprint same?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Duplicate current lead": {
+      "main": [
+        [
+          {
+            "node": "Latest lead update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Fingerprint1": {
+      "main": [
+        [
+          {
+            "node": "Duplicate current lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Latest lead update": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead score engine v1": {
+      "main": [
+        [
+          {
+            "node": "Generate Fingerprint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead score engine v11": {
+      "main": [
+        [
+          {
+            "node": "Generate Fingerprint1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7ff1e2a2-401d-4817-95c6-dc39b299f473",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "47266411f6c0054e6b64daeecc8d3e95b887bd6aed07fe548d33e84ff3ae6670"
+  },
+  "nodeGroups": [],
+  "id": "4ul4SIT1jwFbm82o",
+  "tags": []
+}
